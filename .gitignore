@@ -1,0 +1,38 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+*.log
+*.har
+
+# Environment variables
+.env
+.env*
+!.env.example
+
+# Saved browser authentication
+/playwright/.auth/
+/.auth/
+storage-state*.json
+storageState*.json
+auth-state*.json
+
+# Private keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Local Vercel project settings
+/.vercel/
+.vercel
+.env*
+!.env.example
