@@ -1,9 +1,10 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 export class LandingPage {
     readonly heading: Locator;
     readonly signInLink: Locator;
     readonly createWorkspaceLink: Locator;
+    readonly createWorkspaceButton: Locator;
 
     constructor(private readonly page: Page) {
         const navigation = page.getByRole('navigation');
@@ -19,6 +20,13 @@ export class LandingPage {
             name: 'Create workspace',
             exact: true,
         });
+
+        this.createWorkspaceButton = page.getByRole('button', {
+            name: 'Create workspace',
+            exact: true,
+        });
+
+
     }
 
     async open() {
@@ -29,5 +37,29 @@ export class LandingPage {
 
     async openSignUp() {
         await this.createWorkspaceLink.click();
+    }
+
+    async openSignIn() {
+        await this.signInLink.click();
+    }
+
+    async verifyExpectedLandingPageUrl(expectedURL: string) {
+        await expect(this.page).toHaveURL(expectedURL);
+    }
+
+    async verifyCreateWorkspaceButtonVisible() {
+        await expect(this.createWorkspaceButton).toBeVisible();
+    }
+
+    async verifyLandingPageHeading() {
+        await expect(this.heading).toBeVisible();
+    }
+
+    async verifySignInLinkOnLandingPage() {
+        await expect(this.signInLink).toBeVisible();
+    }
+
+    async verifyCreateWorkspaceLinkOnLandingPage() {
+        await expect(this.createWorkspaceLink).toBeVisible();
     }
 }
