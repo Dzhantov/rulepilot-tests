@@ -27,20 +27,27 @@ async function developmentAccess() {
 export async function configureStagingAccess(context: BrowserContext, baseURL?: string) {
   if (process.env.TEST_ENV === 'prod') return;
 
-  const { token, origin } = await developmentAccess();
+  const { origin } = await developmentAccess();
   if (baseURL !== origin && baseURL !== origin + '/') {
     throw new Error('STAGE_BASE_URL must match the staging branch of the linked Vercel project.');
   }
 
   // Never use global headers: third-party requests and redirects must not inherit the token.
-  await context.route(url => url.origin === origin, async route => {
-    const request = route.request();
-    const response = await route.fetch({
-      headers: { ...request.headers(), 'x-vercel-trusted-oidc-idp-token': token },
-      maxRedirects: 0,
-    }).catch(() => null);
+  const secret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  if (!secret) {
+    throw new Error('Set VERCEL_AUTOMATION_BYPASS_SECRET for staging tests.');
+  }
 
-    if (!response) return route.abort('failed');
-    await route.fulfill({ response });
+  await context.request.get(origin, {
+    headers: {
+      'x-vercel-protection-bypass': secret,
+      'x-vercel-set-bypass-cookie': 'true',
+    },
+    maxRedirects: 0,
   });
+
+  const cookies = await context.cookies(origin);
+  if (!cookies.some(({ name }) => name === '_vercel_jwt')) {
+    throw new Error('Vercel did not issue a staging bypass cookie.');
+  };
 }

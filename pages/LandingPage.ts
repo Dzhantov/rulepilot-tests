@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import type { Locator, Page } from '@playwright/test';
 
 export class LandingPage {
     readonly heading: Locator;
@@ -43,23 +43,4 @@ export class LandingPage {
         await this.signInLink.click();
     }
 
-    async verifyExpectedLandingPageUrl(expectedURL: string) {
-        await expect(this.page).toHaveURL(expectedURL);
-    }
-
-    async verifyCreateWorkspaceButtonVisible() {
-        await expect(this.createWorkspaceButton).toBeVisible();
-    }
-
-    async verifyLandingPageHeading() {
-        await expect(this.heading).toBeVisible();
-    }
-
-    async verifySignInLinkOnLandingPage() {
-        await expect(this.signInLink).toBeVisible();
-    }
-
-    async verifyCreateWorkspaceLinkOnLandingPage() {
-        await expect(this.createWorkspaceLink).toBeVisible();
-    }
 }
