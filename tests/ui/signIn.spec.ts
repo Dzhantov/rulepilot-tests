@@ -1,6 +1,7 @@
 import { test } from '@playwright/test';
 import { SIGN_IN_PATH, APP_PATH } from '../../config/routes';
 import { SignInPage } from '../../pages/SignInPage';
+import { PortfolioPage } from '../../pages/PortfolioPage';
 import { SignInSteps } from '../../steps/SignInPageSteps';
 import { configureStagingAccess } from '../support/stagingAccess';
 
@@ -27,6 +28,7 @@ test.describe('SignIn tests', () => {
     await signInPage.open();
     await signInPage.signIn(email, password);
     await signInSteps.verifyExpectedSignInPageUrl(APP_PATH);
+    await signInSteps.verifyPortfolioVisible(new PortfolioPage(page));
   });
 
   test('User sees an error message when signing in with invalid credentials', async ({ page})=> {

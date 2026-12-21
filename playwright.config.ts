@@ -23,7 +23,7 @@ const isProduction = testEnv === 'prod';
 export default defineConfig({
   testDir: './tests',
   testMatch: isProduction
-    ? ['**/ui/landingPage.smoke.spec.ts']
+    ? ['**/ui/landingPage.spec.ts']
     : '**/*.spec.ts',
   outputDir: './test-results',
 

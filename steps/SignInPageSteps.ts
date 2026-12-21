@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import type { SignInPage } from '../pages/SignInPage';
+import type { PortfolioPage } from '../pages/PortfolioPage';
 
 export class SignInSteps {
     constructor(
@@ -9,6 +10,10 @@ export class SignInSteps {
 
     async verifyExpectedSignInPageUrl(expectedURL: string) {
         await expect(this.page).toHaveURL(expectedURL);
+    }
+
+    async verifyPortfolioVisible(portfolio: PortfolioPage) {
+        await expect(portfolio.heading).toBeVisible();
     }
 
     async verifySignInPageVisible() {
