@@ -1,5 +1,7 @@
 # RulePilot UI and API Tests
 
+NOTE! This public repository demonstrates the test framework. Running the suite against RulePilot requires authorized access to its staging deployment. Copy .env.example to .env and configure the required staging URL and Vercel automation bypass secret. These values are intentionally omitted from the repository. Do not run this suite against production or staging.
+
 ## Test environments and authorized use
 
 This repository is public so contributors can review the test framework
@@ -16,7 +18,7 @@ to run automated tests against RulePilot-hosted environments.
   staging or production.
 
 Hosted environment URLs, access secrets, and test account credentials
-are not provided by this repository. Do not commit credentials.
+are not provided by this repository.
 
 UI and API tests for RulePilot, built with Playwright and TypeScript.
 The suite covers public navigation and key authentication flows.
