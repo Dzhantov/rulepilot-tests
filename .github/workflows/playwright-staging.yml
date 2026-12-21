@@ -1,6 +1,7 @@
 name: Playwright staging suite
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: '23 4 * * *'
 
@@ -29,7 +30,7 @@ jobs:
 
   test:
     needs: schedule
-    if: needs.schedule.outputs.run_suite == 'true'
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'workflow_dispatch' || needs.schedule.outputs.run_suite == 'true')
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 30
