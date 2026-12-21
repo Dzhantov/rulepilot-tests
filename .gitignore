@@ -9,6 +9,11 @@ node_modules/
 *.log
 *.har
 
+# Test artifacts
+/test-results/
+/allure-results/
+/allure-report/
+
 # Environment variables
 .env
 .env*

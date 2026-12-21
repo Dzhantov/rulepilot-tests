@@ -55,3 +55,15 @@ jobs:
           STAGING_CLEANUP_DATABASE_URL: ${{ secrets.STAGING_CLEANUP_DATABASE_URL }}
           STAGING_CLEANUP_DATABASE_HOST: ${{ vars.STAGING_CLEANUP_DATABASE_HOST }}
         run: npm test
+        
+      - name: Generate Allure report
+        if: ${{ !cancelled() && hashFiles('allure-results/*-result.json') != '' }}
+        run: npx allure generate ./allure-results
+
+      - name: Upload Allure report
+        if: ${{ !cancelled() && hashFiles('allure-report/**') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report/
+          retention-days: 14
