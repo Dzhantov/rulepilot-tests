@@ -24,6 +24,17 @@ async function developmentAccess() {
   }
 }
 
+function getGitHubActionsStagingOrigin(): string {
+  const configuredUrl = process.env.STAGE_BASE_URL?.trim() ?? '';
+  const stagingOrigin = /^https:\/\/[a-z0-9-]+-git-staging-[a-z0-9-]+\.vercel\.app\/?$/;
+
+  if (process.env.TEST_ENV !== 'stage' || !stagingOrigin.test(configuredUrl)) {
+    throw new Error('GitHub Actions requires TEST_ENV=stage and a Vercel staging URL.');
+  }
+
+  return new URL(configuredUrl).origin;
+}
+
 export async function configureStagingAccess(context: BrowserContext, baseURL?: string) {
   await configureStagingRequestAccess(context.request, baseURL);
 }
@@ -31,7 +42,9 @@ export async function configureStagingAccess(context: BrowserContext, baseURL?: 
 export async function configureStagingRequestAccess(request: APIRequestContext, baseURL?: string) {
   if (process.env.TEST_ENV === 'prod') return;
 
-  const { origin } = await developmentAccess();
+  const origin = process.env.GITHUB_ACTIONS === 'true'
+    ? getGitHubActionsStagingOrigin() : (await developmentAccess()).origin;
+    
   if (baseURL !== origin && baseURL !== origin + '/') {
     throw new Error('STAGE_BASE_URL must match the staging branch of the linked Vercel project.');
   }

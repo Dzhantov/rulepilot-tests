@@ -1,0 +1,56 @@
+name: Playwright staging suite
+
+on:
+  schedule:
+    - cron: '23 4 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-staging
+  cancel-in-progress: false
+
+jobs:
+  schedule:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    outputs:
+      run_suite: ${{ steps.cadence.outputs.run_suite }}
+    steps:
+      - name: Check two-day cadence
+        id: cadence
+        run: |
+          # UTC day parity keeps the cadence consistent across month boundaries.
+          utc_day=$(( $(date -u +%s) / 86400 ))
+          if (( utc_day % 2 == 0 )); then
+            echo 'run_suite=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  test:
+    needs: schedule
+    if: needs.schedule.outputs.run_suite == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - name: Run the Chromium suite against staging
+        env:
+          TEST_ENV: stage
+          STAGE_BASE_URL: ${{ secrets.STAGE_BASE_URL }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          TEST_SIGN_IN_EMAIL: ${{ secrets.TEST_SIGN_IN_EMAIL }}
+          TEST_SIGN_IN_PASSWORD: ${{ secrets.TEST_SIGN_IN_PASSWORD }}
+          STAGING_CLEANUP_DATABASE_URL: ${{ secrets.STAGING_CLEANUP_DATABASE_URL }}
+          STAGING_CLEANUP_DATABASE_HOST: ${{ vars.STAGING_CLEANUP_DATABASE_HOST }}
+        run: npm test
